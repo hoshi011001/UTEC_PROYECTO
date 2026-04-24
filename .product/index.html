@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mando — Dale mando a tu dinero</title>
+  <meta name="description" content="Descubre en qué se va tu plata cada mes, sin anotar nada. Mando lo hace por ti." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --verde:    #00C47A;
+      --verde-d:  #00A865;
+      --negro:    #0D0D0D;
+      --gris-1:   #1A1A1A;
+      --gris-2:   #2C2C2C;
+      --gris-t:   #8A8A8A;
+      --blanco:   #FFFFFF;
+      --rojo:     #FF4D4D;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--negro);
+      color: var(--blanco);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; color: var(--verde); }
+    .nav-cta {
+      background: var(--verde);
+      color: var(--negro);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 20px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--verde-d); }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 72px 24px 56px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(0,196,122,0.12);
+      color: var(--verde);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 50px;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .hero h1 span { color: var(--verde); }
+    .hero p {
+      font-size: 1.1rem;
+      color: #CCCCCC;
+      max-width: 480px;
+      margin: 0 auto 36px;
+    }
+
+    /* ── SECURITY NOTE ── */
+    .security {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--gris-t);
+      margin-bottom: 48px;
+    }
+    .security svg { flex-shrink: 0; }
+
+    /* ── FORM ── */
+    .form-wrap {
+      background: var(--gris-1);
+      border: 1px solid var(--gris-2);
+      border-radius: 20px;
+      padding: 32px 28px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .form-wrap p {
+      font-size: 0.9rem;
+      color: var(--gris-t);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .form-wrap p strong { color: var(--blanco); }
+    .field {
+      width: 100%;
+      background: var(--gris-2);
+      border: 1px solid #3A3A3A;
+      border-radius: 12px;
+      color: var(--blanco);
+      font-size: 1rem;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field::placeholder { color: #666; }
+    .field:focus { border-color: var(--verde); }
+    .btn-main {
+      width: 100%;
+      background: var(--verde);
+      color: var(--negro);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 4px;
+    }
+    .btn-main:hover { background: var(--verde-d); }
+    .btn-main:active { transform: scale(0.98); }
+    .counter {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--gris-t);
+      margin-top: 14px;
+    }
+    .counter strong { color: var(--verde); }
+
+    /* ── SUCCESS ── */
+    #success {
+      display: none;
+      text-align: center;
+      padding: 24px 0;
+    }
+    #success .check { font-size: 2.5rem; margin-bottom: 12px; }
+    #success h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+    #success p { font-size: 0.9rem; color: var(--gris-t); }
+
+    /* ── BEFORE/AFTER ── */
+    .ba-section {
+      max-width: 900px;
+      margin: 80px auto;
+      padding: 0 24px;
+    }
+    .ba-section h2 {
+      text-align: center;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 40px;
+    }
+    .ba-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 600px) { .ba-grid { grid-template-columns: 1fr; } }
+    .ba-card {
+      background: var(--gris-1);
+      border: 1px solid var(--gris-2);
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+    .ba-card.antes { border-top: 3px solid var(--rojo); }
+    .ba-card.despues { border-top: 3px solid var(--verde); }
+    .ba-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .antes .ba-label { color: var(--rojo); }
+    .despues .ba-label { color: var(--verde); }
+    .ba-card ul { list-style: none; }
+    .ba-card ul li {
+      font-size: 0.95rem;
+      color: #CCCCCC;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--gris-2);
+      display: flex;
+      gap: 10px;
+    }
+    .ba-card ul li:last-child { border-bottom: none; }
+    .ba-card ul li span { flex-shrink: 0; }
+
+    /* ── STEPS ── */
+    .steps-section {
+      max-width: 900px;
+      margin: 0 auto 80px;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .steps-section h2 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 48px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 600px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step {
+      background: var(--gris-1);
+      border: 1px solid var(--gris-2);
+      border-radius: 16px;
+      padding: 28px 20px;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      background: rgba(0,196,122,0.12);
+      color: var(--verde);
+      font-weight: 900;
+      font-size: 1rem;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .step p { font-size: 0.88rem; color: var(--gris-t); }
+
+    /* ── CTA BOTTOM ── */
+    .cta-bottom {
+      text-align: center;
+      padding: 64px 24px 80px;
+      border-top: 1px solid var(--gris-2);
+    }
+    .cta-bottom h2 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 24px;
+    }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #25D366;
+      color: var(--blanco);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 14px 28px;
+      border-radius: 50px;
+      transition: background 0.2s;
+    }
+    .btn-wa:hover { background: #1ebe57; }
+    .cta-bottom small { display: block; color: var(--gris-t); font-size: 0.8rem; margin-top: 16px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 0.78rem;
+      color: #444;
+      border-top: 1px solid var(--gris-2);
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">mando</div>
+  <button class="nav-cta" onclick="document.getElementById('form-section').scrollIntoView({behavior:'smooth'})">
+    Quiero anotarme
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">Próximamente en Perú</div>
+  <h1>Descubre en qué se va<br/><span>tu plata</span> — sin anotar nada</h1>
+  <p>Mando lee tus movimientos automáticamente y te dice exactamente en qué gastas cada semana. Sin Excel. Sin aplicaciones que abandonas.</p>
+
+  <div class="security">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+    Solo lectura. Mando <strong style="color:#ccc">&nbsp;nunca&nbsp;</strong> mueve tu plata. Tu cuenta siempre está bajo tu control.
+  </div>
+
+  <!-- FORM -->
+  <div class="form-wrap" id="form-section">
+    <p>Únete a la lista de espera.<br/><strong>Es gratis. Sin compromiso.</strong></p>
+    <form id="waitlist-form">
+      <input class="field" type="email" name="email" placeholder="Tu correo electrónico" required />
+      <input class="field" type="tel" name="phone" placeholder="Tu celular (para avisarte por WhatsApp)" />
+      <button class="btn-main" type="submit">Quiero saber en qué gasto →</button>
+    </form>
+    <div id="success">
+      <div class="check">✅</div>
+      <h3>¡Listo! Ya estás en la lista.</h3>
+      <p>Te avisamos por WhatsApp cuando Mando esté disponible para ti.</p>
+    </div>
+    <p class="counter"><strong id="counter">127</strong> personas ya se anotaron</p>
+  </div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section class="ba-section">
+  <h2>El fin de mes, antes y después</h2>
+  <div class="ba-grid">
+    <div class="ba-card antes">
+      <div class="ba-label">Ahora</div>
+      <ul>
+        <li><span>😟</span> Ves tu cuenta vacía y no sabes por qué</li>
+        <li><span>📊</span> Abres un Excel que abandonas en una semana</li>
+        <li><span>😰</span> Vives con miedo de que "pase algo"</li>
+        <li><span>🔄</span> Cada mes dices "este mes sí me ordeno"</li>
+      </ul>
+    </div>
+    <div class="ba-card despues">
+      <div class="ba-label">Con Mando</div>
+      <ul>
+        <li><span>📲</span> Sabes exactamente a dónde va tu plata</li>
+        <li><span>⚡</span> Te enteramos antes de que te pases</li>
+        <li><span>🎯</span> Tu ahorro se protege solo, sin que hagas nada</li>
+        <li><span>✊</span> Por fin sientes que tienes el control</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="steps-section">
+  <h2>Cómo funciona</h2>
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Conectas tu cuenta</h3>
+      <p>Vincula tu Yape o tu banco. Solo tarda 2 minutos.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Mando lee tus movimientos</h3>
+      <p>La IA categoriza automáticamente cada gasto. Tú no anotas nada.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Recibes tu resumen semanal</h3>
+      <p>Cada semana sabes en qué gastaste y si vas bien con tu meta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BOTTOM -->
+<section class="cta-bottom">
+  <h2>¿Tienes preguntas?<br/>Escríbenos directo.</h2>
+  <!-- REEMPLAZA el número con tu WhatsApp de negocio -->
+  <a class="btn-wa" href="https://wa.me/51999999999?text=Hola,%20quiero%20saber%20más%20sobre%20Mando" target="_blank">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    Escríbenos por WhatsApp
+  </a>
+  <small>Respondemos el mismo día · Sin ventas · Solo ayudamos</small>
+</section>
+
+<footer>
+  © 2026 Mando · Lima, Perú · <a href="mailto:hola@somosmando.com" style="color:#666">hola@somosmando.com</a>
+</footer>
+
+<script>
+  // Contador animado (puedes reemplazar con un número real desde tu CRM)
+  let count = 127;
+  const el = document.getElementById('counter');
+  setInterval(() => {
+    if (Math.random() > 0.85) { count++; el.textContent = count; }
+  }, 8000);
+
+  // Form submit → Formspree (reemplazar FORM_ID con tu ID de Formspree)
+  document.getElementById('waitlist-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = new FormData(form);
+
+    try {
+      // REEMPLAZAR 'FORM_ID' con tu ID de Formspree (formspree.io)
+      const res = await fetch('https://formspree.io/f/FORM_ID', {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (res.ok) {
+        form.style.display = 'none';
+        document.getElementById('success').style.display = 'block';
+        count++;
+        el.textContent = count;
+      } else {
+        alert('Hubo un error. Escríbenos por WhatsApp y te anotamos manualmente.');
+      }
+    } catch {
+      alert('Hubo un error. Escríbenos por WhatsApp y te anotamos manualmente.');
+    }
+  });
+</script>
+
+</body>
+</html>
