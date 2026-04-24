@@ -395,25 +395,38 @@
     if (Math.random() > 0.85) { count++; el.textContent = count; }
   }, 8000);
 
-  // Form submit → Formspree (reemplazar FORM_ID con tu ID de Formspree)
+  // ── Supabase config ──────────────────────────────────────────────
+  const SUPABASE_URL  = 'https://xwmnqvxvlqtxwyqgggyy.supabase.co';
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3bW5xdnh2bHF0eHd5cWdnZ3l5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5ODU1MzIsImV4cCI6MjA5MjU2MTUzMn0.PGLldDbJ7Qalss7Q92RLHLv0AxW1cob9HBpnetCbyVg';
+  // ─────────────────────────────────────────────────────────────────
+
   document.getElementById('waitlist-form').addEventListener('submit', async function(e) {
     e.preventDefault();
     const form = e.target;
-    const data = new FormData(form);
+    const email = form.email.value.trim();
+    const phone = form.phone.value.trim() || null;
 
     try {
-      // REEMPLAZAR 'FORM_ID' con tu ID de Formspree (formspree.io)
-      const res = await fetch('https://formspree.io/f/FORM_ID', {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
         method: 'POST',
-        body: data,
-        headers: { 'Accept': 'application/json' }
+        headers: {
+          'apikey':        SUPABASE_ANON,
+          'Authorization': `Bearer ${SUPABASE_ANON}`,
+          'Content-Type':  'application/json',
+          'Prefer':        'return=minimal'
+        },
+        body: JSON.stringify({ email, phone, source: 'landing' })
       });
 
-      if (res.ok) {
+      if (res.ok || res.status === 201) {
         form.style.display = 'none';
         document.getElementById('success').style.display = 'block';
         count++;
         el.textContent = count;
+      } else if (res.status === 409) {
+        // email duplicado — igual mostramos éxito para no revelar si ya existe
+        form.style.display = 'none';
+        document.getElementById('success').style.display = 'block';
       } else {
         alert('Hubo un error. Escríbenos por WhatsApp y te anotamos manualmente.');
       }
